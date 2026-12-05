@@ -17,6 +17,13 @@ Zestaw badawczy z 2026-12-05: jak zbudować Mestio — polski SaaS dla zarządc�
 9. `10-TRENDY-TYGODNIOWE-2026-12-05.md`, `11-TRENDY-2026-11-28-Z-LINKAMI.md` — trendy rynku (AI w portalach, super-app, MCP/HITL, konkurencja PL: OsiedleApp, myWspolnota, GateLynk, Yonelio).
 10. `99-ZRODLA-WSZYSTKIE-LINKI.md` — **indeks wszystkich linków** z wszystkich plików (205 zdeduplikowanych pozycji), pogrupowany wg pliku.
 
+## Część II: biały wywiad USA — systemy zgłoszeń (badanie 2026-12-05, nie tylko nieruchomości)
+
+11. `12-SYSTEMY-311-MIEJSKIE-USA.md` — 311/CRM miejskie: SeeClickFix/CivicPlus, Open311 (standard), Tyler PublicStuff, Cityworks, QAlert/Catalis, GovPilot, Accela (App Sandbox), Granicus/CitySourced (sandbox STG/TST), Salesforce Public Sector. Antywzorce security do NIE kopiowania (hasła w query string, RCE 2016 Accela).
+12. `13-PLATFORMY-WORK-ORDER-USA.md` — maintenance/work order: Property Meld+Mezo, Buildium (API Sandbox), UpKeep, Fiix, ServiceTitan (ISO 27001), Jobber, Housecall Pro; trial/sandbox/mapa certyfikatów.
+13. `14-PORTALE-REZYDENTA-HOA-USA.md` — portale rezydenta: AppFolio FolioSpace, Buildium Resident Center, Vantaca Home (Inbox-hub), CINC Connect (entry permission), RentRedi (wymuszone 2FA), Enumerate/Engage; wzorce dokumentacji per-rola.
+14. `15-ENTERPRISE-TICKETING-SERVICE-DESK.md` — Zendesk, Freshdesk, Jira Service Management, ServiceNow (FedRAMP High), HubSpot (tickets w CRM), Intercom (regionalne endpointy), Zoho Desk (API credits); sandboxy/trial per platforma; pułapka: ISO 27001 HubSpot = certyfikat AWS, nie HubSpot.
+
 ## Co wnosi Mestio (tezy do sprawdzenia)
 
 - HITL („AI przygotowuje, człowiek zatwierdza") jako weryfikowalna cecha, nie marketing — GRANOS już gra tym hasłem.
