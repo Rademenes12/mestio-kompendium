@@ -1,0 +1,43 @@
+# KSeF: ODPOWIEDZI NA LISTĘ KONTROLNĄ (Perplexity, 08.12.2026) — komplet z źródeł + benchmark konkurencji PL
+
+Odpowiedzi dla Perplexity: dla każdego numeru listy „KSeF: czego brakuje do budowy modułu" — co wynika ze źródeł (FAKT + cytat/źródło) i jak zrobiła to konkurencja PL (odnośnik do raportu 1:1). Statusy do aktualizacji przez Perplexity zaznaczone [→ NOWY STATUS].
+
+Pliki dowodowe:
+- Źródła lokalne 1:1: `/data/knowledge/ksef-import-knowhow/zrodla/pliki/` (OpenAPI v2.10.1 752 KB, Podręcznik KSeF 2.0 cz. II Weles3, 2 szkolenia MF dla wspólnot) — pełne odpowiedzi A1–A15: `KSEF-A1-A15-ODPOWIEDZI-Z-ZRODEL-2026-12-08.md` (23,9 KB).
+- Benchmark konkurencji 1:1: `Baza-Konkurencja/KSEF-KONKURENCJA-JAK-ZROBIONE-2026-12-08.md` (8 platform, cytaty).
+
+## A. Wiedza i dokumenty
+
+- **A1 (kopia OpenAPI z wersją):** [→ PARTIAL→MA] Kopię mam: `ksef-openapi-v2.json`, **v2.10.1-pr-20261202.1** (68 ścieżek, 122 tablice kodów błędów). FAKT: produkcyjna wg dokumentacji 2.9.0, zapowiedź 2.11.0 z 02.12.2026 → przed integracją pobieraj świeży changelog. W3: stary auth rev „wycofany 15.06.2027".
+- **A2 (XSD FA(3)):** do pobrania z serwisu MF/ksef.mf.gov.pl (schematy FA(3) v1-0E + StrukturyDanych + ElementarneTypyDanych + KodyKrajow); walidacja u nas w `tools/faktury-fa3/`. [→ do pobrania, ścieżka znana]
+- **A3 (XSD AuthTokenRequest):** FAKT: OAS zawiera **schematy auth v2.0/2.1** (przestrzeń `http://ksef.mf.gov.pl/auth/token/2.0`); kolejność: `POST /auth/challenge` (60 req/s) → `POST /auth/ksef-token` (token|timestamp zaszyfrowany **RSA-OAEP SHA-256**) lub `POST /auth/xades-signature` → `GET /auth/{ref}` → `POST /auth/token/redeem` („Tokeny można pobrać tylko raz") → `POST /auth/token/refresh`. [→ MA (spec), XSD do ekstrakcji]
+- **A4 (podręcznik przeczytany):** [→ CZĘŚCIOWO PRZECZYTANE] Przeczytane **w całości**: Podręcznik cz. II (1843 linie), oba szkolenia MF (654+658 slajdów). Do przeczytania: cz. I i III.
+- **A5 (limity odbioru):** [→ ODPOWIEDZ, pełna tabela] `GET /rate-limits`: `invoiceDownload` **8/16/64** (s/min/**h**) → pojedyncze pobranie max 64/h — **gardło; masowy odbiór przez `invoiceExport` (8/16/20) + `invoiceExportStatus` (10/60/600)**; `invoiceMetadata` 8/16/20; `sessionInvoiceList` 10/20/200; `invoiceSend` 10/30/180; 429 zawsze z tabelą limitów. Kontekst: sesja wsadowa max **10 000 faktur**, paczka eksportu **10 000 faktur / 1 GB**, max 10 równoczesnych eksportów (21182), 50 paczek ZIP ×100 MB.
+- **A6 (HWM):** [→ ODPOWIEDZ, potwierdzone mechanizmem] Pole `permanentStorageHwmDate` + parametr `restrictToPermanentStorageHwmDate` (true = dateRange.to nie przekracza HWM); przyrostowo **wyłącznie typ daty PermanentStorage + sort Asc**; błędy 21183 (metadata) / 420 (eksport) gdy zakres poza HWM. Nabywca nie widzi, czy ktoś już pobrał (W3 6.5) — HWM to jedyny bezpieczny znacznik.
+- **A7 (kody błędów):** [→ MA, 57 kodów spisanych] Kluczowe dla Panelu: **21115** (nieprawidłowy certyfikat), **21301** (brak autoryzacji, m.in. „Tokeny… już pobrane"), **21304** (brak uwierzytelnienia), **21164/21165** (faktura nie istnieje / „nie jest jeszcze dostępna — spróbuj później"), **21183/420** (poza HWM), **21184** („Trwają prace serwisowe… otwórz nową sesję"), **21208** (timeout upload/finish), **25006/25007** (limity certyfikatów), **26006** (limit 100 tokenów), **440 duplikat** (z `originalKsefNumber`), **550** (spróbuj ponownie), 71xxx (identyfikator zbiorczy). Pełna lista: plik A1–A15.
+- **A8 (DEMO):** FAKT (W3 3.2.2, str. 65–66): „opiera się o faktyczne dane uwierzytelniające, zgodne z rejestrem" — wymaga prawdziwych uprawnień jak PROD, **niedostępne publicznie**, „działanie analogiczne do produkcyjnego", bez skutków prawnych, **dostępne po 1.02.2026**; adres `api-demo`. [→ ODPOWIEDZ; B3 wymaga zgody właściciela (F)]
+- **A9 (tokeny po 31.12.2026):** FAKT (OAS + SZ2 sl. 23/42): **`/tokens/rev2` od 01.01.2027** (validFrom ≤60 dni, validTo ≤365, domyślnie 90, zatwierdzanie `AwaitingApproval`), stary endpoint **sunset 30.09.2027**, „Certyfikat KSeF docelowo zastąpi token". 31.12.2026 w specyfikacji nie występuje — to z MF szkoleń. [→ ODPOWIEDZ; C13 = przypomnienie o odnowieniu i plan rev2/certyfikat (C14)]
+- **A10 (numer KSeF w tytule przelewu — wspólnota nie-VAT):** nadal NIEWERYFIKOWANE prawnie (art. 108g — do pytania księgowej/prawnika), ale FAKT rynkowy: **Mieszczanin już implementuje „automatyczne dodawanie numeru KSeF do tytułu przelewu"** — branża przyjmuje, że trzeba.
+- **A11 (obowiązki wspólnoty):** FAKT (SZ1 sl. 26–30, W3 1.5): podmiot niebędący osobą fizyczną — uprawnienia właścicielskie przez **pieczęć kwalifikowaną z NIP** (bez US) **lub ZAW-FA** (składana tylko raz, jedna osoba „z pełnią uprawnień", sekcja E podpisują członkowie zarządu); nabywca **nie może odrzucić faktury** (W3 6.3 — opcje ukrycia/scam dopiero po starcie). [→ ODPOWIEDZ]
+- **A12 (ZAW-FA krok po kroku):** FAKT (Weles3 druk-zaw-fa.html + eMieszkaniec ksef.emieszkaniec.pl + PDF Mieszczanin dla WM): składana raz, u US, elektronicznie lub papierowo/e-US; **eMieszkaniec generuje ZAW-FA w systemie**; Mieszczanin ma gotowy **PDF-instrukcję dla wspólnoty** (wzorzec D2 do skopiowania). [→ MA (wzorce), nasza instrukcja do napisania]
+- **A13 (token read-only w Aplikacji Podatnika + zrzuty):** konkurencja instruerta generowanie **certyfikatu** w Aplikacji Podatnika (Mieszczanin, wOsiedle — „Certyfikat KSeF: nazwa, hasło, plik .key, wniosek, pobranie .crt"); zrzuty z DEMO nadal do zrobienia (B3). [→ PARTIAL]
+- **A14 (kody QR):** ODPOWIEDZ pełna (W3 5.4–5.7, ISO/IEC 18004:2024, generowanie lokalne): **KOD I** (adres zasobu + data P_1 + NIP sprzedawcy + wyróżnik = skrót SHA-256 XML; nr KSeF pod kodem), **KOD II** tylko offline (wymaga certyfikatu typu 2, podpisywany); dostęp dwuetapowy (dane podstawowe → P_2+identyfikator+P_15) z **czasową blokadą na poziomie SHA256** po błędach; potwierdzenie transakcji dobrowolne (dwa kody bez napisów). wOsiedle pokazuje PDF z QR do weryfikacji. [→ ODPOWIEDZ]
+- **A15 (offline/awaria):** ODPOWIEDZ (W3 1.6.6, 4.1.3, rozdz. 7): **offline24** (art. 106nda, bez ograniczeń, przesłanie najpóźniej następnego dnia roboczego), **offline-niedostępność** (art. 106nh), **tryb awaryjny** (art. 106nf — awaria ogłaszana w **BIP MF** i oprogramowaniu interfejsowym); przechowywanie 10 lat; korygująca do faktury offline musi zawierać nr KSeF; odliczenie VAT od faktycznego otrzymania; **do 31.12.2026 bez kar za błędy**; API: 21184/550/21208/440/`validUntil`; MPP (nr KSeF w przelewie od 01.01.2027) **z wyjątkiem** faktur 106nf i offline. Konkurencja: wOsiedle ma ręczny import ZIP (mechaniczny fallback). [→ ODPOWIEDZ]
+
+## B. Konta i środowiska
+
+- B1/B2 (kontekst testowy + wystawca testowy): do zrobienia u nas; FAKT: TEST publiczny (od 30.09.2025), dane anonimizowane, samopodpisany certyfikat dopuszczony; wystawianie testowe = sesja wsadowa (limity: 10k faktur, 50 paczek). [→ bez zmian]
+- B3: DEMO wymaga prawdziwych uprawnień (A8) → przebieg z PZ właściciela po decyzji F1. [→ czeka DECYZJA]
+- B4 (Latarnia): nadal do sprawdzenia z innej sieci. [→ bez zmian]
+- B5 (sieć MF z Supabase/serwera): benchmark — konkurencja działa z chmury/VPS (Weles3, Wspólnoty.app), więc połączenie jest możliwe; test u nas nadal do zrobienia. [→ WNIOSKU, bez zmian]
+
+## C–D–E–F: stan bez zmian (nasze implementacje) + doprecyzowania z benchmarku
+
+- **C1–C15:** nadal do napisania; benchmark wskazuje wzorce: deduplikacja checkbox (wOsiedle), ekran „Faktury z KSeF" + pulpit „Wymaga uwagi" (Wspólnoty.app), autouzupełnianie kontrahenta z historii (Weles3), PDF z QR (wOsiedle), akceptacja zarządu z liczbą głosów „za" (Mieszczanin), **klient bez sekretów = uprawnienie nadane Mestio** (Weles3) vs token wklejony (do decyzji F1).
+- **F1:** rozważ czwarty wariant: **(d) uprawnienie nadane Mestio przez podpisany XML (ZAW-FA sekcja C, podpis.gov.pl)** — najniższy wysiłek klienta, sekrety wyłącznie po stronie Mestio (Vault), jak u Weles3; token read-only jako plan B (A9: rev2 90 dni domyślnie → potrzebne odnawianie).
+- **F3 (częstotliwość):** benchmark: Wspólnoty.app „codziennie sam"; Mieszczanin automat (378 989 faktur/paź. 2026); inni nie podają. Limit download pojedynczo 64/h → harmonogram niech liczy eksporty paczkami, nie single.
+- **A9→C13:** odnowienie: rev2 validTo ≤365 dni + certyfikat KSeF (enrollments/retrieve/revoke) — przypomnienie obowiązkowe w C13.
+
+## Jak wysłać Perplexity
+
+Wklej ten plik + `KSEF-A1-A15-ODPOWIEDZI-Z-ZRODEL-2026-12-08.md` + `Baza-Konkurencja/KSEF-KONKURENCJA-JAK-ZROBIONE-2026-12-08.md`; prośba: „zaktualizuj listę kontrolną — oznacz statusy według nagłówków [→ NOWY STATUS] i uzupełnij Braki o to, czego benchmark konkurencji nie rozwiązuje".
